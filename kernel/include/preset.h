@@ -115,17 +115,9 @@ struct patch_symbol
             uint64_t __cfi_slowpath;
             uint64_t copy_process;
             uint64_t cgroup_post_fork;
-            uint64_t __do_execve_file;
-            uint64_t do_execveat_common;
-            uint64_t do_execve_common;
             uint64_t avc_denied;
             uint64_t slow_avc_audit;
             uint64_t input_handle_event;
-            uint64_t vfs_statx;
-            uint64_t do_statx;
-            uint64_t vfs_fstatat;
-            uint64_t do_faccessat;
-            uint64_t sys_faccessat;
         };
         char _cap[PATCH_SYMBOL_LEN];
     };
@@ -139,6 +131,8 @@ _Static_assert(sizeof(patch_symbol_t) == PATCH_SYMBOL_LEN, "sizeof patch_symbol_
 #define EXTRA_ALIGN 0x10
 #define EXTRA_NAME_LEN 0x20
 #define EXTRA_EVENT_LEN 0x20
+
+#define EXTRA_HDR_MAGIC "kpe"
 
 typedef int32_t extra_item_type;
 
@@ -158,15 +152,19 @@ typedef int32_t extra_item_type;
 
 // todo
 #define EXTRA_EVENT_PAGING_INIT "paging-init"
+
 #define EXTRA_EVENT_PRE_KERNEL_INIT "pre-kernel-init"
 #define EXTRA_EVENT_KPM_DEFAULT EXTRA_EVENT_PRE_KERNEL_INIT
 #define EXTRA_EVENT_POST_KERNEL_INIT "post-kernel-init"
-#define EXTRA_EVENT_PRE_INIT "pre-init"
-#define EXTRA_EVENT_POST_INIT "post-init"
-#define EXTRA_EVENT_PRE_SECOND_STAGE "pre-second-stage"
-#define EXTRA_EVENT_POST_SECOND_STAGE "post-second-stage"
-#define EXTRA_EVENT_PRE_ZYGOTE_START "pre-zygote-start"
-#define EXTRA_EVENT_POST_ZYGOTE_START "post-zygote-start"
+
+#define EXTRA_EVENT_PRE_FIRST_STAGE "pre-init-first-stage"
+#define EXTRA_EVENT_POST_FIRST_STAGE "post-init-first-stage"
+
+#define EXTRA_EVENT_PRE_EXEC_INIT "pre-exec-init"
+#define EXTRA_EVENT_POST_EXEC_INIT "post-exec-init"
+
+#define EXTRA_EVENT_PRE_SECOND_STAGE "pre-init-second-stage"
+#define EXTRA_EVENT_POST_SECOND_STAGE "post-init-second-stage"
 
 struct _patch_extra_item
 {
@@ -174,12 +172,13 @@ struct _patch_extra_item
     {
         struct
         {
-            extra_item_type type;
-            char name[EXTRA_NAME_LEN];
-            char event[EXTRA_EVENT_LEN];
+            char magic[4];
             int32_t priority;
             int32_t args_size;
             int32_t con_size;
+            extra_item_type type;
+            char name[EXTRA_NAME_LEN];
+            char event[EXTRA_EVENT_LEN];
         };
         char _cap[PATCH_EXTRA_ITEM_LEN];
     };
